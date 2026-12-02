@@ -37,6 +37,7 @@ b, strong { font-weight: 700; }
 .grid tr.grp td { background: #edf2f8; color: #1f3864; font-weight: 700; font-size: 8.5px; height: auto; padding: 4px 6px; text-align: center; }
 .grid img { max-width: 100%; max-height: 72px; }
 .grid td[rowspan] img { max-height: 120px; }
+.foot { page-break-inside: avoid; }
 .close { font-weight: 700; margin-top: 4px; }
 .close p { margin: 0 0 2px; }
 .close .h { margin-top: 10px; }
@@ -113,6 +114,7 @@ body.landscape .sign td { padding-bottom: 54px; }
   </table>
   {% endfor %}
 
+  <div class="foot">
   <div class="close">
     <p>Bên A đã thi công và bàn giao đầy đủ hàng hóa theo danh mục được liệt kê trong bảng phía trên.</p>
     <p>Bên B đồng ý nghiệm thu khối lượng hàng hóa đã liệt kê trong biên bản này.</p>
@@ -125,5 +127,6 @@ body.landscape .sign td { padding-bottom: 54px; }
   <table class="sign">
     <tr><td>NHÂN VIÊN PHỤ TRÁCH BÊN A</td><td>BÊN B</td></tr>
   </table>
+  </div>
 </body>
 </html>
