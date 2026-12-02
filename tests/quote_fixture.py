@@ -153,3 +153,36 @@ def synthetic_quote_pdf() -> bytes:
 
     html = QUOTE_HTML.format(logo=_png(16, 8, (200, 120, 60)), swatch=_png(8, 8, (90, 90, 160)))
     return HTML(string=html).write_pdf()
+
+
+SPLIT_HEADER_HTML = """<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@page {{ size: A4; margin: 10mm; }}
+body {{ font-family: sans-serif; font-size: 7px; }}
+table {{ border-collapse: collapse; width: 100%; }}
+td, th {{ border: 1px solid #000; padding: 3px; text-align: center; }}
+h1 {{ text-align: center; font-size: 20px; margin: 4px; }}
+</style></head><body>
+<img src="{logo}" style="width:80px;height:40px">
+<p><b>CÔNG TY TNHH XNK BONARIO VIỆT NAM</b></p>
+<h1>BẢNG BÁO GIÁ</h1>
+<p>Khách hàng: KHÁCH MẪU</p>
+<table>
+<tr><th colspan="12">VẬT LIỆU DÁN TƯỜNG</th></tr>
+<tr><th></th><th></th><th></th><th>Hình Ảnh Mã Sản</th><th colspan="2">KT Cuộn</th><th colspan="2">KT Tường</th>
+  <th>Đơn Vị</th><th></th><th>Đơn giá</th><th></th></tr>
+<tr><th>Khu Vực</th><th>Vị trí</th><th>Mã Sản Phẩm</th><th>Phẩm</th><th>Rộng khổ (m)</th><th>Dài cuộn (m)</th>
+  <th>Ngang (m)</th><th>Cao (m)</th><th>Tính</th><th>Số lượng</th><th>(VND)</th><th>Thành tiền (VND)</th></tr>
+<tr><td>Phòng ngủ mẫu</td><td>1</td><td>WP-01</td><td><img src="{swatch}" style="width:30px;height:30px"></td>
+  <td>0.53</td><td>10.05</td><td>3.1</td><td>2.65</td><td>cuộn</td><td>5</td><td>8,560,000</td><td>42,800,000</td></tr>
+<tr><td colspan="11">TỔNG CỘNG</td><td>42,800,000</td></tr>
+</table>
+</body></html>"""
+
+
+def synthetic_split_header_pdf() -> bytes:
+    """Wallcovering quote whose column labels wrap over two un-merged header
+    rows: "Đơn giá" on top, "(VND)" below — the price column must still go."""
+    from weasyprint import HTML
+
+    html = SPLIT_HEADER_HTML.format(logo=_png(16, 8, (200, 120, 60)), swatch=_png(8, 8, (90, 90, 160)))
+    return HTML(string=html).write_pdf()

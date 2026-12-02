@@ -60,7 +60,7 @@ HEADER_WORDS = ("khu vuc", "vi tri", "ma san pham", "ma sp", "ten san pham", "sa
 TITLE_WORDS = ("bang bao gia", "bao gia", "don dat hang", "don hang", "phieu bao gia",
                "sales order", "quotation")
 TOTAL_ROW = re.compile(
-    r"^(tong|chiet khau|vat|thue|tam ung|thanh toan|da coc|dat coc|tien coc|con lai|"
+    r"^(tong|chiet khau|vat\b(?! ?lieu)|thue|tam ung|thanh toan|da coc|dat coc|tien coc|con lai|"
     r"giam gia|phu phi|chi phi|phi |khuyen mai|uu dai|thanh tien|sub ?total|total|"
     r"grand total|discount|surcharge|deposit|balance)")
 _NUMERIC_CELL = re.compile(r"[\d.,\s%₫đĐ/\-]+(?:\s*(?:vnd|vnđ|usd|\$))?", re.I)
@@ -291,7 +291,10 @@ def _header_plan(page, by_row, r: int):
     if not (_is_header_row(texts) or (nxt and _is_header_row(nxt_texts) and not _is_header_row(texts))):
         return None
     tall = any(c[2] - c[0] > 1 for c in row) and any(c[3] - c[1] > 1 for c in row)
-    if _is_header_row(texts) and tall and nxt:
+    # Excel header wrapped over two un-merged rows ("Đơn giá" above "(VND)",
+    # "KT Cuộn" above "Rộng/Dài…"): both rows hold labels → read them together.
+    split = bool(nxt) and _is_header_row(nxt_texts)
+    if _is_header_row(texts) and (tall or split) and nxt:
         group, group_texts, sub, sub_texts, consumed = row, texts, nxt, nxt_texts, 2
     elif _is_header_row(texts):
         group, group_texts, sub, sub_texts, consumed = None, None, row, texts, 1

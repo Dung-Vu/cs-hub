@@ -19,7 +19,12 @@ pytest.importorskip("fitz")
 
 import hub_auth  # noqa: E402
 import quote_bbnt as qb  # noqa: E402
-from quote_fixture import synthetic_curtain_grouped_pdf, synthetic_order_pdf, synthetic_quote_pdf  # noqa: E402
+from quote_fixture import (  # noqa: E402
+    synthetic_curtain_grouped_pdf,
+    synthetic_order_pdf,
+    synthetic_quote_pdf,
+    synthetic_split_header_pdf,
+)
 from test_hub import FakeOdoo, login  # noqa: E402
 
 
@@ -123,6 +128,19 @@ def test_parse_subheaders_rowspan_and_surcharge():
 
     flat = " ".join(c.text for r in sec.rows for c in r)
     assert "PHỤ PHÍ" not in flat and "500.000" not in flat and "620.000" not in flat and "TẠM ỨNG" not in flat
+
+
+def test_parse_header_wrapped_over_two_rows():
+    q = qb.parse_quote(synthetic_split_header_pdf())
+    (sec,) = q["sections"]
+    assert sec.title == "VẬT LIỆU DÁN TƯỜNG"
+    labels = [c.text for c in sec.header]
+    assert "Đơn Vị Tính" in labels and "Hình Ảnh Mã Sản Phẩm" in labels and "Check" in labels
+    assert "KT Cuộn" in labels and sec.sub_header[:2] == ["Rộng khổ (m)", "Dài cuộn (m)"]
+    assert not any("VND" in t or "giá" in t for t in labels)
+    assert len(sec.rows) == 1
+    flat = " ".join(c.text for r in sec.rows for c in r)
+    assert "8.560.000" not in flat and "42.800.000" not in flat
 
 
 @needs_fetcher
