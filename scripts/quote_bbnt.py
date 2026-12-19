@@ -527,7 +527,7 @@ def parse_quote(pdf_bytes: bytes) -> dict:
 
 # ── PDF + routes ───────────────────────────────────────────────────────────
 
-MAX_UPLOAD = 15 * 1024 * 1024
+MAX_UPLOAD = 50 * 1024 * 1024  # wallcovering quotes with many photos run 25–30 MB
 
 
 def render_pdf(quote: dict) -> bytes:
@@ -570,7 +570,7 @@ def create_blueprint():
 
     @bp.get("/bbnt")
     def bbnt_page():
-        return render_template("bbnt.html", max_mb=MAX_UPLOAD // (1024 * 1024))
+        return render_template("bbnt.html", max_mb=MAX_UPLOAD // (1024 * 1024), max_bytes=MAX_UPLOAD)
 
     @bp.post("/api/bbnt.pdf")
     def api_bbnt():

@@ -52,6 +52,9 @@
 <script>
 const $ = (id) => document.getElementById(id);
 let picked = null, blobUrl = null;
+const MAX_BYTES = {{ max_bytes }}, MAX_MB = {{ max_mb }};
+const tooBig = (f) => f && f.size > MAX_BYTES;
+const mb = (n) => (n / 1048576).toFixed(1).replace('.', ',');
 
 function setStatus(kind, msg) {
   const el = $('status');
@@ -60,7 +63,9 @@ function setStatus(kind, msg) {
 function pick(f) {
   picked = f || null;
   $('fname').textContent = picked ? picked.name : 'Bấm để chọn hoặc kéo thả file PDF báo giá vào đây';
-  $('go').disabled = !picked; $('done').hidden = true; setStatus('', '');
+  $('go').disabled = !picked || tooBig(picked); $('done').hidden = true;
+  if (tooBig(picked)) setStatus('error', `File nặng ${mb(picked.size)} MB, vượt mức tối đa ${MAX_MB} MB. Vui lòng xuất lại PDF ở chế độ nén ảnh (Minimum size) rồi tải lên lại.`);
+  else setStatus('', '');
 }
 $('file').addEventListener('change', (e) => pick(e.target.files[0]));
 ['dragenter', 'dragover'].forEach((t) => $('drop').addEventListener(t, (e) => { e.preventDefault(); $('drop').classList.add('over'); }));
@@ -69,12 +74,17 @@ $('drop').addEventListener('drop', (e) => pick(e.dataTransfer.files[0]));
 
 $('form').addEventListener('submit', async (e) => {
   e.preventDefault();
-  if (!picked) return;
+  if (!picked || tooBig(picked)) return;
   const body = new FormData(); body.append('file', picked);
   $('go').disabled = true; $('done').hidden = true;
   setStatus('info', 'Đang đọc báo giá và tạo biên bản…');
   try {
-    const res = await fetch('/api/bbnt.pdf', { method: 'POST', body });
+    let res;
+    try {
+      res = await fetch('/api/bbnt.pdf', { method: 'POST', body });
+    } catch (_) {
+      throw new Error('Mất kết nối khi gửi file lên máy chủ. Vui lòng kiểm tra mạng rồi thử lại.');
+    }
     if (!res.ok) {
       let msg = 'Không tạo được biên bản, vui lòng thử lại.';
       try { msg = (await res.json()).error || msg; } catch (_) {}
@@ -90,7 +100,7 @@ $('form').addEventListener('submit', async (e) => {
   } catch (err) {
     setStatus('error', err.message);
   } finally {
-    $('go').disabled = !picked;
+    $('go').disabled = !picked || tooBig(picked);
   }
 });
 </script>

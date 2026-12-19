@@ -221,7 +221,9 @@ def test_bbnt_requires_login(client, quote_pdf):
 
 def test_bbnt_page_and_errors(client, monkeypatch):
     login(client)
-    assert "Tạo biên bản" in client.get("/bbnt").get_data(as_text=True)
+    page = client.get("/bbnt").get_data(as_text=True)
+    assert "Tạo biên bản" in page and "tối đa 50 MB" in page
+    assert f"MAX_BYTES = {50 * 1024 * 1024}" in page  # browser rejects oversize files before upload
     r = client.post("/api/bbnt.pdf", data={}, content_type="multipart/form-data")
     assert r.status_code == 400 and r.json["code"] == "no_file"
     r = _post(client, b"PK\x03\x04 excel", "bao-gia.xlsx")
